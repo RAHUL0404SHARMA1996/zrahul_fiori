@@ -1,0 +1,215 @@
+@Metadata.layer: #CORE
+@Search.searchable: true
+//@UI.headerInfo: {
+//    typeName: 'Travel',
+//    typeNamePlural: 'Travels'
+//}
+@UI.headerInfo: {
+    typeName: 'Travel',
+    typeNamePlural: 'Travels',
+    typeImageUrl: 'sap-icon://flight',
+//    imageUrl: '',
+    title: {
+        type: #STANDARD,
+//        label: '',
+//        iconUrl: '',
+//        criticality: '',
+//        criticalityRepresentation: #WITHOUT_ICON,
+        value: 'TravelID'
+//        valueQualifier: '',
+//        targetElement: '',
+//        url: '',
+//        urlTarget:
+    },
+    description: {
+        type: #STANDARD,
+//        label: '',
+//        iconUrl: '',
+//        criticality: '',
+//        criticalityRepresentation: #WITHOUT_ICON,
+        value: 'Description'
+//        valueQualifier: '',
+//        targetElement: '',
+//        url: '',
+//        urlTarget:
+    }
+}
+@UI.selectionVariant: [{
+    qualifier: 'All',
+    text: 'All'},
+    {
+    qualifier: 'Open',
+    text: 'Open',
+    filter: 'OverallStatus EQ "O"' },
+    {
+    qualifier: 'Accepted',
+    text: 'Accepted',
+    filter: 'OverallStatus EQ "A"' },
+     {
+    qualifier: 'Rejected',
+    text: 'Rejected',
+    filter: 'OverallStatus EQ "X"' }
+    ]
+
+@UI.presentationVariant: [{
+    qualifier: 'PV_ALL',
+//        id: '',
+    text: 'All',
+    maxItems: 200,
+    sortOrder: [{
+        by: 'TravelID',
+        direction: #DESC
+    }],
+    groupBy: [ 'AgencyID' ],
+//        totalBy: [ '' ],
+//        total: [ '' ],
+//        includeGrandTotal: true,
+//        initialExpansionLevel: ,
+//        recursiveHierarchyQualifier: '',
+    requestAtLeast: [ 'TravelID','OverallStatus' ],
+    visualizations: [{
+        type: #AS_LINEITEM
+//            qualifier: '',
+//            element: ''
+        }],
+        selectionFieldsQualifier: 'All'
+    },
+    {
+        qualifier: 'PV_Accepted',
+//        id: '',
+        text: 'Accepted',
+        maxItems: 50,
+        sortOrder: [{
+            by: 'TravelID',
+            direction: #ASC
+        }],
+        groupBy: [ 'CustomerID' ],
+//        totalBy: [ '' ],
+//        total: [ '' ],
+//        includeGrandTotal: true,
+//        initialExpansionLevel: ,
+//        recursiveHierarchyQualifier: '',
+        requestAtLeast: [ 'TravelID','OverallStatus' ],
+        visualizations: [{
+            type: #AS_LINEITEM,
+            qualifier: 'Accepted'
+//            element: ''
+        }],
+        selectionFieldsQualifier: 'Accepted'
+    }
+    ]
+
+@UI.selectionPresentationVariant: [{
+    qualifier: 'SPV_All',
+//        id: '',
+    text: 'All',
+    selectionVariantQualifier: 'All',
+    presentationVariantQualifier: 'PV_ALL'
+},
+{
+    qualifier: 'SPV_Accepted',
+//        id: '',
+    text: 'Accepted',
+    selectionVariantQualifier: 'Accepted',
+    presentationVariantQualifier: 'PV_Accepted'
+}
+
+]
+@UI.lineItem: [{criticality: 'OverallStatusCriticality'}]
+
+annotate entity ZRAM_C_TRAVEL_PROCESSSOR_M with
+
+{
+  @UI.facet: [{
+      purpose: #HEADER,
+      position: 10,
+      type:#DATAPOINT_REFERENCE,
+      targetQualifier: 'TotalPrice'
+  },
+  {
+      purpose: #HEADER,
+      position: 20,
+      type:#DATAPOINT_REFERENCE,
+      targetQualifier: 'Status'
+  },
+  {
+      purpose: #STANDARD,
+      position: 10,
+      type:#IDENTIFICATION_REFERENCE,
+      label: 'Travel'
+  },
+  {
+      purpose: #STANDARD,
+      position: 20,
+      type:#LINEITEM_REFERENCE,
+      label: 'Bookings',
+      targetElement: '_Booking'
+  }
+  ]
+  @Search.defaultSearchElement: true
+  @Search.fuzzinessThreshold: 0.8
+//  @UI.lineItem: [{ position:10 , qualifier: 'Accepted' }]
+  @UI.lineItem: [{ position:10  }]
+  @UI.identification: [{ position: 10 }]
+  TravelID;
+  @UI.selectionField: [{ position: 10 }]
+  @UI.lineItem: [{ position:20 }]
+  @Search.defaultSearchElement: true
+  @Search.fuzzinessThreshold: 0.8
+  @Consumption.valueHelpDefinition: [{ entity: {
+                                           name: '/DMO/I_Agency',
+                                           element: 'AgencyID'
+                                       } }]
+  @UI.identification: [{ position: 20 }]
+  AgencyID;
+  @UI.selectionField: [{ position: 20 }]
+  //  @UI.lineItem: [{ position:30 , qualifier: 'Accepted' }]
+  @UI.lineItem: [{ position:30  }]
+  @Search.defaultSearchElement: true
+  @Search.fuzzinessThreshold: 0.8
+  @Consumption.valueHelpDefinition: [{ entity: {
+                                          name: '/DMO/I_Customer',
+                                          element: 'CustomerID'
+                                      } }]
+  @UI.identification: [{ position: 30 }]
+  CustomerID;
+  //  @UI.lineItem: [{ position:40, qualifier: 'Accepted' }]
+  @UI.identification: [{ position: 40 }]
+  @UI.lineItem: [{ position:40 }]
+  BeginDate;
+  @UI.identification: [{ position: 50 }]
+  @UI.lineItem: [{ position:50 }]
+  EndDate;
+  @UI.identification: [{ position: 60 }]
+  @UI.lineItem: [{ position:60 }]
+  @UI.dataPoint :{ qualifier: 'TotalPrice', title: 'Total Price' }
+  TotalPrice;
+  @UI.identification: [{ position: 70 }]
+  CurrencyCode;
+  @UI.identification: [{ position: 80 , criticality: 'OverallStatusCriticality',criticalityRepresentation: #WITHOUT_ICON }]
+  @Search.fuzzinessThreshold: 0.8
+  @UI : { lineItem: [{ position:70 , criticality: 'OverallStatusCriticality', criticalityRepresentation: #WITHOUT_ICON }],
+   textArrangement: #TEXT_ONLY,
+   selectionField: [{ position: 30 }] }
+  @Search.defaultSearchElement: true
+  @Consumption.valueHelpDefinition: [{ entity: {
+                                        name: '/DMO/I_Overall_Status_VH',
+                                        element: 'OverallStatus'
+                                    } }]
+  @UI.dataPoint :{ qualifier: 'Status', title: 'Status', criticality: 'OverallStatusCriticality', criticalityRepresentation: #WITHOUT_ICON }
+  OverallStatus;
+  @Search.fuzzinessThreshold: 0.8
+  //@UI.lineItem: [{ position:80 }]
+  @Search.defaultSearchElement: true
+  @UI.identification: [{ position: 90 }]
+  Description;
+  //@UI.lineItem: [{ position:140 }]
+  //LastChangedAt;
+  /* Associations */
+
+  //_Agency;
+  //@UI.lineItem: [{ position:10 }]
+  //_Booking;
+  //_Customer;
+  //_OverallStatus;
+}

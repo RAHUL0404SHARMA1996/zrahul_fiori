@@ -1,0 +1,16 @@
+@Metadata.layer: #CORE
+
+@UI.selectionVariant: [{
+    qualifier: 'SV_All',
+    text: 'Total By Agency ID'
+}]
+annotate entity ZRAM_I_TRAVEL_M_ANA with
+{
+  @UI.lineItem: [{ position: 10 }]
+  AgencyId;
+  @UI.lineItem: [{ position: 20 }]
+  CurrencyCode;
+  @UI.lineItem: [{ position: 30 }]
+  TotalPrice;
+
+}
